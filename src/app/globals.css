@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 30 20% 98%;
+    --foreground: 180 4% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 180 4% 11%;
+    --primary: 180 75% 18%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 160 19% 92%;
+    --secondary-foreground: 180 75% 18%;
+    --muted: 180 8% 94%;
+    --muted-foreground: 180 6% 29%;
+    --accent: 45 65% 52%;
+    --accent-foreground: 45 100% 12%;
+    --border: 180 10% 81%;
+    --input: 180 8% 90%;
+    --ring: 180 75% 18%;
+    --radius-sm: 0.25rem;
+    --radius: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --font-manrope: 'Manrope';
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply bg-background;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  button,
+  a {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

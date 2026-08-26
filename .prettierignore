@@ -1,0 +1,11 @@
+node_modules
+.next
+coverage
+drizzle
+package-lock.json
+next-env.d.ts
+ARCHITECTURE.md
+DESIGN.md
+PRD.md
+UX.md
+scripts/*.sh
