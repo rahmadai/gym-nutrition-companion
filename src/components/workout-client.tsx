@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -10,10 +9,10 @@ import {
   Clock3,
   Dumbbell,
   Info,
-  Play,
   RotateCcw,
 } from 'lucide-react';
 
+import { ExerciseIllustration } from '@/components/exercise-illustration';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -455,17 +454,13 @@ export function WorkoutClient() {
                 className="flex items-center justify-between gap-4 py-4"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <Image
-                    src={
-                      '/api/exercises/' +
-                      encodeURIComponent(exercise.exercise.exerciseId) +
-                      '/frames/1'
-                    }
-                    alt=""
-                    width={48}
-                    height={48}
-                    className="h-12 w-12 rounded-lg bg-muted object-contain p-1"
-                    unoptimized
+                  <ExerciseIllustration
+                    key={exercise.exercise.exerciseId}
+                    exerciseId={exercise.exercise.exerciseId}
+                    exerciseName={exercise.exercise.name}
+                    frames={exercise.exercise.frames}
+                    compact
+                    showControls={false}
                   />
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
                     {index + 1}
@@ -522,14 +517,12 @@ export function WorkoutClient() {
         </Link>
       </div>
       <Card className="overflow-hidden p-0">
-        <div className="relative flex aspect-square items-center justify-center bg-muted">
-          <Image
-            src={`/api/exercises/${encodeURIComponent(currentExercise.exerciseId)}/frames/1`}
-            alt={`${currentPlanExercise?.exercise.name ?? currentExercise.exerciseId} illustration`}
-            className="h-full w-full object-contain p-8"
-            fill
-            sizes="(max-width: 672px) 100vw, 672px"
-            unoptimized
+        <div className="bg-muted">
+          <ExerciseIllustration
+            key={currentExercise.exerciseId}
+            exerciseId={currentExercise.exerciseId}
+            exerciseName={currentPlanExercise?.exercise.name ?? currentExercise.exerciseId}
+            frames={currentPlanExercise?.exercise.frames}
           />
         </div>
         <div className="space-y-5 p-6">
