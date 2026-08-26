@@ -30,3 +30,17 @@ export {
   type BodyCompositionExtraction,
   type SparseBodyCompositionExtraction,
 } from './schemas/body-composition';
+
+export {
+  analyzeFoodImage,
+  parseFoodAnalysisResponse,
+  FoodAnalysisResponseError,
+} from './food-analysis';
+export {
+  calculateFoodTotals,
+  foodAnalysisItemSchema,
+  foodAnalysisSchema,
+  scaleFoodAnalysisItem,
+  type FoodAnalysis,
+  type FoodAnalysisItem,
+} from './schemas/food-analysis';

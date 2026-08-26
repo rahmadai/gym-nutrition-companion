@@ -74,3 +74,9 @@ export async function readBodyScan(storageKey: string) {
   }
   return readFile(path.join(/* turbopackIgnore: true */ storageRoot(), storageKey));
 }
+
+export const acceptedMealPhotoTypes = acceptedBodyScanTypes;
+export const maxMealPhotoBytes = maxBodyScanBytes;
+export const validateMealPhotoBytes = validateBodyScanBytes;
+export const storeMealPhoto = storeBodyScan;
+export const readMealPhoto = readBodyScan;

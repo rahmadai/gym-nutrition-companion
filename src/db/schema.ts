@@ -193,6 +193,19 @@ export const workoutSetLogs = pgTable('workout_set_logs', {
   ...timestamps,
 });
 
+export const mealAnalyses = pgTable('meal_analyses', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  storageKey: text('storage_key').notNull(),
+  mimeType: varchar('mime_type', { length: 64 }).notNull(),
+  rawAnalysis: jsonb('raw_analysis'),
+  status: varchar('status', { length: 24 }).notNull().default('uploaded'),
+  errorMessage: text('error_message'),
+  ...timestamps,
+});
+
 export const meals = pgTable('meals', {
   id: uuid('id').defaultRandom().primaryKey(),
   userId: uuid('user_id')
@@ -211,6 +224,7 @@ export const foodItems = pgTable('food_items', {
     .references(() => meals.id, { onDelete: 'cascade' }),
   name: varchar('name', { length: 160 }).notNull(),
   servingDescription: text('serving_description').notNull().default(''),
+  portionGrams: real('portion_grams'),
   caloriesKcal: integer('calories_kcal').notNull(),
   proteinG: real('protein_g').notNull(),
   carbsG: real('carbs_g').notNull(),

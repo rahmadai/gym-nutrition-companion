@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS "meal_analyses" ("id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL, "user_id" uuid NOT NULL, "storage_key" text NOT NULL, "mime_type" varchar(64) NOT NULL, "raw_analysis" jsonb, "status" varchar(24) NOT NULL DEFAULT 'uploaded', "error_message" text, "created_at" timestamptz DEFAULT now() NOT NULL, "updated_at" timestamptz DEFAULT now() NOT NULL);
+DO $$ BEGIN ALTER TABLE "meal_analyses" ADD CONSTRAINT "meal_analyses_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade; EXCEPTION WHEN duplicate_object THEN null; END $$;
+ALTER TABLE "food_items" ADD COLUMN IF NOT EXISTS "portion_grams" real;

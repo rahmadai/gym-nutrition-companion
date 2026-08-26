@@ -1,3 +1,4 @@
+import { FoodClient } from '@/components/food-client';
 import Link from 'next/link';
 import { Camera, CirclePlus, Edit3, Sparkles } from 'lucide-react';
 
@@ -80,6 +81,7 @@ export default function FoodPage() {
           </div>
         </div>
       </Card>
+      <FoodClient />
       <Button className="w-full">
         <CirclePlus size={19} /> Add Meal
       </Button>
