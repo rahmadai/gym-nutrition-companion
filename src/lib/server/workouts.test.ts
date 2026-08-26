@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { workoutPlanVersion, workoutSetInputSchema } from './workouts';
+import { getNextWorkoutSetNumber, workoutPlanVersion, workoutSetInputSchema } from './workouts';
 
 const ids = {
   exerciseSession: '00000000-0000-4000-8000-000000000001',
@@ -9,6 +9,12 @@ const ids = {
 describe('workout persistence validation', () => {
   it('keeps the persisted plan version explicit', () => {
     expect(workoutPlanVersion).toBe('1');
+  });
+
+  it('requires the next set number instead of allowing gaps', () => {
+    expect(getNextWorkoutSetNumber([])).toBe(1);
+    expect(getNextWorkoutSetNumber([1])).toBe(2);
+    expect(getNextWorkoutSetNumber([1, 3])).toBe(4);
   });
 
   it('validates the fields required by each exercise logging model', () => {

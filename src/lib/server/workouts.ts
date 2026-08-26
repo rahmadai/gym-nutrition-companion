@@ -35,6 +35,10 @@ function requireDatabase() {
 export const workoutPlanVersion = '1' as const;
 export const workoutSessionStatuses = ['in_progress', 'completed'] as const;
 
+export function getNextWorkoutSetNumber(completedSetNumbers: readonly number[]) {
+  return completedSetNumbers.reduce((highest, setNumber) => Math.max(highest, setNumber), 0) + 1;
+}
+
 const positiveNumber = z.number().finite().nonnegative();
 const positiveInteger = z.number().int().positive();
 
@@ -572,16 +576,17 @@ export async function logWorkoutSet(userId: string, sessionId: string, input: Wo
   }
   if (input.setNumber > exerciseSession.planned.sets)
     throw new WorkoutValidationError('That set is outside the prescription');
-  const [duplicate] = await database
-    .select({ id: workoutSetLogs.id })
+  const completedLogs = await database
+    .select({ setNumber: workoutSetLogs.setNumber })
     .from(workoutSetLogs)
-    .where(
-      and(
-        eq(workoutSetLogs.workoutExerciseSessionId, input.workoutExerciseSessionId),
-        eq(workoutSetLogs.setNumber, input.setNumber),
-      ),
-    );
-  if (duplicate) throw new WorkoutValidationError('That set has already been completed');
+    .where(eq(workoutSetLogs.workoutExerciseSessionId, input.workoutExerciseSessionId))
+    .orderBy(asc(workoutSetLogs.setNumber));
+  const nextSetNumber = getNextWorkoutSetNumber(completedLogs.map((log) => log.setNumber));
+  if (input.setNumber !== nextSetNumber) {
+    if (completedLogs.some((log) => log.setNumber === input.setNumber))
+      throw new WorkoutValidationError('That set has already been completed');
+    throw new WorkoutValidationError(`Complete set ${nextSetNumber} next`);
+  }
   const { workoutExerciseSessionId, setNumber, exerciseId, exerciseType, ...values } = input;
   const [log] = await database
     .insert(workoutSetLogs)

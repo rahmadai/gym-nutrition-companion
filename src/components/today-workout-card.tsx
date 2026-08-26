@@ -8,16 +8,23 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
 type WorkoutDay = { name: string; exercises: Array<unknown> };
-type WorkoutResponse = { nextWorkoutDay: WorkoutDay };
+type WorkoutResponse = {
+  nextWorkoutDay: WorkoutDay;
+  plan: { generatedFrom: { sessionDurationMinutes: 30 | 45 | 60 | 75 } };
+};
 
 export function TodayWorkoutCard() {
   const [day, setDay] = useState<WorkoutDay | null>(null);
+  const [duration, setDuration] = useState<number | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void fetch('/api/workouts')
         .then((response) => (response.ok ? (response.json() as Promise<WorkoutResponse>) : null))
         .then((result) => {
-          if (result) setDay(result.nextWorkoutDay);
+          if (result) {
+            setDay(result.nextWorkoutDay);
+            setDuration(result.plan.generatedFrom.sessionDurationMinutes);
+          }
         })
         .catch(() => undefined);
     }, 0);
@@ -41,7 +48,7 @@ export function TodayWorkoutCard() {
           </p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-primary">{day.name}</h2>
           <p className="mt-1 text-base text-muted-foreground">
-            {day.exercises.length} exercises · about 50 minutes
+            {day.exercises.length} exercises · about {duration ?? 45} minutes
           </p>
         </div>
       </div>

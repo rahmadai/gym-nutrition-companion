@@ -41,7 +41,11 @@ type PlanDay = {
   sequence: number;
   exercises: PlanExercise[];
 };
-type Plan = { id: string; days: PlanDay[] };
+type Plan = {
+  id: string;
+  days: PlanDay[];
+  generatedFrom: { sessionDurationMinutes: 30 | 45 | 60 | 75 };
+};
 type SessionExercise = {
   id: string;
   exerciseId: string;
@@ -96,6 +100,31 @@ type Progression = {
 };
 
 const sessionStorageKey = 'gym-companion-active-session';
+const restStorageKey = 'gym-companion-active-rest';
+
+type PersistedRest = { sessionId: string; exerciseSessionId: string; endAt: number };
+
+function restoreRest(sessionId: string) {
+  const raw = window.localStorage.getItem(restStorageKey);
+  if (!raw) return null;
+  try {
+    const rest = JSON.parse(raw) as Partial<PersistedRest>;
+    if (
+      rest.sessionId !== sessionId ||
+      typeof rest.exerciseSessionId !== 'string' ||
+      typeof rest.endAt !== 'number' ||
+      !Number.isFinite(rest.endAt) ||
+      rest.endAt <= Date.now()
+    ) {
+      window.localStorage.removeItem(restStorageKey);
+      return null;
+    }
+    return rest as PersistedRest;
+  } catch {
+    window.localStorage.removeItem(restStorageKey);
+    return null;
+  }
+}
 
 async function requestJson<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -164,6 +193,12 @@ export function WorkoutClient() {
           if (resumed.status === 'in_progress') {
             setSelectedDayId(resumed.workoutDayId);
             setSession(resumed);
+            const firstIncomplete = resumed.exercises.findIndex(
+              (exercise) => exercise.logs.length < exercise.sets,
+            );
+            setExerciseIndex(firstIncomplete < 0 ? resumed.exercises.length - 1 : firstIncomplete);
+            const rest = restoreRest(resumed.id);
+            if (rest) setRestEndAt(rest.endAt);
           } else window.localStorage.removeItem(sessionStorageKey);
         } catch {
           window.localStorage.removeItem(sessionStorageKey);
@@ -186,7 +221,10 @@ export function WorkoutClient() {
     const tick = () => {
       const remaining = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
       setSecondsRemaining(remaining);
-      if (remaining === 0) setRestEndAt(null);
+      if (remaining === 0) {
+        setRestEndAt(null);
+        window.localStorage.removeItem(restStorageKey);
+      }
     };
     tick();
     const timer = window.setInterval(tick, 250);
@@ -299,7 +337,12 @@ export function WorkoutClient() {
       });
       const refreshed = await requestJson<Session>(`/api/workout-sessions/${session.id}`);
       setSession(refreshed);
-      setRestEndAt(Date.now() + currentExercise.restSeconds * 1000);
+      const endAt = Date.now() + currentExercise.restSeconds * 1000;
+      setRestEndAt(endAt);
+      window.localStorage.setItem(
+        restStorageKey,
+        JSON.stringify({ sessionId: session.id, exerciseSessionId: currentExercise.id, endAt }),
+      );
       setForm({});
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'This set could not be saved.');
@@ -318,6 +361,7 @@ export function WorkoutClient() {
       });
       setSession(completed);
       window.localStorage.removeItem(sessionStorageKey);
+      window.localStorage.removeItem(restStorageKey);
       setRestEndAt(null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Finish the prescribed sets first.');
@@ -398,7 +442,7 @@ export function WorkoutClient() {
               <Dumbbell size={16} /> {selectedDay.exercises.length} exercises
             </span>
             <span className="inline-flex items-center gap-1">
-              <Clock3 size={16} /> About 50 minutes
+              <Clock3 size={16} /> About {payload.plan.generatedFrom.sessionDurationMinutes} minutes
             </span>
           </div>
         </section>
@@ -410,11 +454,23 @@ export function WorkoutClient() {
                 key={exercise.exercise.exerciseId}
                 className="flex items-center justify-between gap-4 py-4"
               >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Image
+                    src={
+                      '/api/exercises/' +
+                      encodeURIComponent(exercise.exercise.exerciseId) +
+                      '/frames/1'
+                    }
+                    alt=""
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 rounded-lg bg-muted object-contain p-1"
+                    unoptimized
+                  />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
                     {index + 1}
                   </span>
-                  <span className="font-medium">{exercise.exercise.name}</span>
+                  <span className="truncate font-medium">{exercise.exercise.name}</span>
                 </div>
                 <span className="shrink-0 text-sm text-muted-foreground">
                   {formatTarget(exercise)}
@@ -556,7 +612,14 @@ export function WorkoutClient() {
                 {String(Math.floor(secondsRemaining / 60)).padStart(2, '0')}:
                 {String(secondsRemaining % 60).padStart(2, '0')}
               </p>
-              <Button variant="secondary" className="mt-3" onClick={() => setRestEndAt(null)}>
+              <Button
+                variant="secondary"
+                className="mt-3"
+                onClick={() => {
+                  setRestEndAt(null);
+                  window.localStorage.removeItem(restStorageKey);
+                }}
+              >
                 Skip Rest
               </Button>
             </div>

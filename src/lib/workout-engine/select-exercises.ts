@@ -19,7 +19,7 @@ export function selectExercises(
       ),
     );
     const [best] = rankExercises(profile, slot, candidates, history);
-    if (!best) throw new Error(`No valid exercise available for ${slot.pattern}`);
+    if (!best) continue;
     selected.push({ slot, exercise: best.exercise, score: best.score });
   }
   return selected;

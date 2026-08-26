@@ -53,6 +53,16 @@ describe('canonical fitness profile', () => {
     expect(result.equipment).toContain('machine');
   });
 
+  it('parses equipment mentioned in a home-gym description', () => {
+    const result = normalizeFitnessProfile({
+      ...input,
+      profile: { ...input.profile, equipmentContext: 'Home gym with dumbbells and a bench' },
+    });
+    expect(result.environment).toBe('home_gym');
+    expect(result.equipment).toEqual(expect.arrayContaining(['bodyweight', 'dumbbell', 'bench']));
+    expect(result.equipment).not.toContain('machine');
+  });
+
   it('safely omits absent optional scan data and rejects missing confirmed inputs', () => {
     const withoutScan = normalizeFitnessProfile({ ...input, bodyComposition: undefined });
     expect(withoutScan.bodyComposition).toBeUndefined();
@@ -106,6 +116,18 @@ describe('deterministic exercise selection and plans', () => {
     expect(candidates.map((exercise) => exercise.exerciseId)).toEqual(['exercise-push-up']);
   });
 
+  it('keeps a bodyweight-only profile usable when equipment slots are unavailable', () => {
+    const plan = generateWorkoutPlan(
+      profile({ environment: 'limited_equipment', equipment: ['bodyweight'] }),
+    );
+    expect(plan.days[0].exercises.length).toBeGreaterThan(0);
+    expect(
+      plan.days[0].exercises.every((item) =>
+        item.exercise.requiredEquipment.every((equipment) => equipment === 'bodyweight'),
+      ),
+    ).toBe(true);
+  });
+
   it('generates reproducible plans with volume adjusted by session duration', () => {
     const shortPlan = generateWorkoutPlan(profile({ sessionDurationMinutes: 30 }));
     const standardPlan = generateWorkoutPlan(profile({ sessionDurationMinutes: 60 }));
@@ -122,7 +144,7 @@ describe('deterministic exercise selection and plans', () => {
     ).toBe(true);
   });
 
-  it('advances through plan days and then repeats the sequence', () => {
+  it('advances through plan days and alternates the next week', () => {
     const plan = generateWorkoutPlan(profile());
     expect(getNextWorkoutDay(plan, []).name).toBe('Full Body A');
     expect(
@@ -134,6 +156,12 @@ describe('deterministic exercise selection and plans', () => {
         plan,
         plan.days.map((day) => ({ workoutDayKey: day.key, completedAt: '2026-08-01' })),
       ).name,
+    ).toBe('Full Body B');
+    expect(
+      getNextWorkoutDay(plan, [
+        ...plan.days.map((day) => ({ workoutDayKey: day.key, completedAt: '2026-08-01' })),
+        { workoutDayKey: plan.days[1].key, completedAt: '2026-08-02' },
+      ]).name,
     ).toBe('Full Body A');
   });
 });

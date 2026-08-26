@@ -1,3 +1,4 @@
+import { equipmentMatches } from '../exercise-library';
 import type { GymCompanionExercise } from '../exercise-library';
 
 import type { ExerciseHistoryById, FitnessProfile, WorkoutSlot } from './types';
@@ -31,7 +32,7 @@ export function filterExerciseCandidates(
   return exercises.filter((exercise) => {
     if (exercise.movementPattern !== slot.pattern) return false;
     if (profile.experience !== 'intermediate' && !exercise.beginnerEligible) return false;
-    if (!exercise.requiredEquipment.every((item) => profile.equipment.includes(item))) return false;
+    if (!equipmentMatches(profile.equipment, exercise.requiredEquipment)) return false;
     if (exerciseConflictsWithLimitations(exercise, profile.limitations)) return false;
     return true;
   });

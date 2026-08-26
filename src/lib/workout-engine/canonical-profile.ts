@@ -24,7 +24,24 @@ const commercialGymEquipment = [
   'support',
   'hyperextension_bench',
   'cardio_machine',
+  'resistance_band',
   'wall',
+];
+
+const equipmentSignals: Array<[RegExp, string]> = [
+  [/\bdumbbells?\b/, 'dumbbell'],
+  [/\b(barbells?|bar)\b/, 'barbell'],
+  [/\bbench\b/, 'bench'],
+  [/\bplates?\b/, 'plates'],
+  [/\bmachines?\b/, 'machine'],
+  [/\bcable\b/, 'cable'],
+  [/\bpull[ -]?up bar\b/, 'pull_up_bar'],
+  [/\b(step|box)\b/, 'step'],
+  [/\bsupport\b/, 'support'],
+  [/\bhyperextension bench\b/, 'hyperextension_bench'],
+  [/\b(resistance )?bands?\b/, 'resistance_band'],
+  [/\b(treadmill|elliptical|bike|rowing|cardio)\b/, 'cardio_machine'],
+  [/\bwall\b/, 'wall'],
 ];
 
 function requiredNumber(value: number | null, label: string) {
@@ -71,7 +88,14 @@ function getEquipment(context: string, environment: TrainingEnvironment) {
   const parsed = parseList(context).map(normalizeEquipment);
   if (parsed.length === 0 || environment === 'commercial_gym') return [...commercialGymEquipment];
 
-  const equipment = new Set(['bodyweight', ...parsed]);
+  const equipment = new Set(['bodyweight']);
+  const normalizedContext = context.toLowerCase();
+  for (const [signal, item] of equipmentSignals) {
+    if (signal.test(normalizedContext)) equipment.add(item);
+  }
+  for (const item of parsed) {
+    if (commercialGymEquipment.includes(item)) equipment.add(item);
+  }
   return [...equipment];
 }
 
