@@ -115,6 +115,14 @@ Optional formatting check:
 npm run format:check
 ```
 
+## AI observability and analytics
+
+Food upload and analysis emit structured, correlation-linked operational logs. Logs include provider/model, feature, duration, success state, and schema-validation outcome; upload failures are logged separately from provider failures. Sanitization excludes secrets, images, prompts, and raw model payloads.
+
+Analytics is an optional host-injected boundary (`__aiServerAnalytics`) and is non-blocking. The current UI emits setup target generation, upload/analysis lifecycle, food item edits/add/remove, meal confirmation/manual entry, and progress nutrition-screen view events. Meal deletion and daily completion have no client interaction boundary in the current MVP, so their event names remain reserved until those controls are introduced.
+
+The optional beginner-friendly text explanation is intentionally deferred: the current product has no suitable text-explanation boundary, and deterministic nutrition values must remain authoritative. Normal tests use injected providers and do not make OpenRouter requests or consume credits.
+
 ## Database workflow
 
 The initial schema lives in `src/db/schema.ts`. After changing it, generate a migration and review it before applying:

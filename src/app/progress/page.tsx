@@ -1,9 +1,14 @@
 import { Check, Flame, Sparkles } from 'lucide-react';
+import { useEffect } from 'react';
 
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { trackEvent } from '@/lib/analytics';
 
 export default function ProgressPage() {
+  useEffect(() => {
+    trackEvent('nutrition_screen_viewed');
+  }, []);
   return (
     <div className="space-y-6 py-4 sm:py-8">
       <section>

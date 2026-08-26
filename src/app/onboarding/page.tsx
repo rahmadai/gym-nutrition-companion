@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Camera, Check, FileImage, Loader2, Upload } from
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { trackEvent } from '@/lib/analytics';
 
 type Step = 'profile' | 'body_scan' | 'goal' | 'training' | 'ready';
 type Sex = 'female' | 'male' | 'intersex' | 'prefer_not_to_say';
@@ -353,6 +354,7 @@ export default function OnboardingPage() {
           limitationsText: limitations,
         }),
       });
+      trackEvent('setup_target_generated');
       setStep('ready');
     } catch (reason: unknown) {
       setError(
