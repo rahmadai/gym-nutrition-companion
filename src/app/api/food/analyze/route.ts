@@ -25,10 +25,17 @@ export async function POST(request: Request) {
       .from(mealAnalyses)
       .where(and(eq(mealAnalyses.id, id), eq(mealAnalyses.userId, userId)));
     if (!record) throw new Error('Meal analysis not found');
+    if (record.status === 'confirmed') {
+      const error = new Error('Confirmed meal analyses cannot be re-analyzed.');
+      error.name = 'ConflictError';
+      throw error;
+    }
     await db
       .update(mealAnalyses)
       .set({ status: 'analyzing', errorMessage: null, updatedAt: new Date() })
-      .where(eq(mealAnalyses.id, id));
+      .where(
+        and(eq(mealAnalyses.id, id), eq(mealAnalyses.userId, userId), eq(mealAnalyses.status, 'review')),
+      );
     try {
       const result = await analyzeFoodImage({
         data: await readMealPhoto(record.storageKey),
