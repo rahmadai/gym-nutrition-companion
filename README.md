@@ -146,6 +146,24 @@ The app listens on port 3000 by default (`APP_PORT` changes the host port). Keep
 
 The container applies the checked-in Drizzle migrations before starting the standalone Next.js server. If a migration fails, the app does not start, making the deployment failure visible to the reverse proxy/health monitor.
 
+To run the runtime migrator explicitly against the Compose database, use the app container's environment:
+
+```bash
+docker compose exec app node scripts/migrate.mjs
+```
+
+If the app container is not running, run the migrator as a one-off container instead:
+
+```bash
+docker compose run --rm app node scripts/migrate.mjs
+```
+
+For a deployment, `docker compose up -d --build app` rebuilds the image and runs the same migrator before starting the server. From the host, the runtime script requires `DATABASE_URL` to be exported explicitly because it does not load `.env` itself:
+
+```bash
+DATABASE_URL='postgresql://<user>:<password>@127.0.0.1:<port>/<database>' npm run db:migrate:runtime
+```
+
 Run migrations against the Compose database from the host when needed:
 
 ```bash
