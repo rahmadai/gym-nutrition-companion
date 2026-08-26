@@ -119,7 +119,7 @@ npm run format:check
 
 Food upload and analysis emit structured, correlation-linked operational logs. Logs include provider/model, feature, duration, success state, and schema-validation outcome; upload failures are logged separately from provider failures. Sanitization excludes secrets, images, prompts, and raw model payloads.
 
-Analytics is an optional host-injected boundary (`__aiServerAnalytics`) and is non-blocking. The current UI emits setup target generation, upload/analysis lifecycle, food item edits/add/remove, meal confirmation/manual entry, and progress nutrition-screen view events. Meal deletion and daily completion have no client interaction boundary in the current MVP, so their event names remain reserved until those controls are introduced.
+Analytics is an optional host-injected boundary (`__aiServerAnalytics`) and is non-blocking. The current UI emits setup target generation, upload/analysis lifecycle, food item edits/add/remove, meal confirmation/manual entry, meal deletion, daily completion, and nutrition-screen view events.
 
 The optional beginner-friendly text explanation is intentionally deferred: the current product has no suitable text-explanation boundary, and deterministic nutrition values must remain authoritative. Normal tests use injected providers and do not make OpenRouter requests or consume credits.
 
@@ -156,7 +156,7 @@ DATABASE_URL=postgresql://gym_companion:change-me-in-production@localhost:5432/g
 
 - `/` — home dashboard shell
 - `/workout` — workout placeholder overview
-- `/food` — food placeholder analysis surface
+- `/food` — daily nutrition totals, meal history, and photo/manual meal logging
 - `/progress` — weekly progress placeholder
 - `/onboarding` — persisted profile, body-scan, goal, training preference, and Plan Ready flow
 - `/api/health` — JSON service/database health check

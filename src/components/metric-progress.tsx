@@ -1,7 +1,11 @@
 import { Progress } from '@/components/ui/progress';
-import { percentage, type DailyMetric } from '@/lib/dashboard';
+import {
+  formatNumber,
+  progressPercent,
+  type NutritionMetricView,
+} from '@/lib/nutrition/presentation';
 
-export function MetricProgress({ metric }: { metric: DailyMetric }) {
+export function MetricProgress({ metric }: { metric: NutritionMetricView }) {
   return (
     <div className="space-y-2">
       <div className="flex items-end justify-between gap-2">
@@ -10,12 +14,14 @@ export function MetricProgress({ metric }: { metric: DailyMetric }) {
         </span>
         <span className="text-sm text-muted-foreground">
           <strong className="text-2xl font-semibold tracking-tight text-primary">
-            {metric.current.toLocaleString()}
+            {formatNumber(metric.current)}
           </strong>{' '}
-          / {metric.target.toLocaleString()} {metric.unit}
+          {metric.target === null
+            ? 'Target not set'
+            : `/ ${formatNumber(metric.target)} ${metric.unit}`}
         </span>
       </div>
-      <Progress value={percentage(metric.current, metric.target)} />
+      <Progress value={progressPercent(metric.current, metric.target)} />
     </div>
   );
 }

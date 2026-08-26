@@ -1,18 +1,22 @@
-import { desc, eq } from 'drizzle-orm';
-import { foodItems, meals } from '@/db';
-import { withCurrentUser } from '@/lib/server/api';
-import { requireDatabase } from '@/lib/server/onboarding';
-export async function GET() {
-  return withCurrentUser(async (userId) => {
-    const db = requireDatabase();
-    const entries = await db
-      .select()
-      .from(meals)
-      .where(eq(meals.userId, userId))
-      .orderBy(desc(meals.eatenAt));
-    const items = entries.length
-      ? await db.select().from(foodItems).where(eq(foodItems.mealId, entries[0].id))
-      : [];
-    return { meals: entries, latestItems: items };
-  });
+import { withCurrentUser, validationError } from '@/lib/server/api';
+import { getDailyMeals, validateCalendarDate, validateTimezone } from '@/lib/server/nutrition';
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  try {
+    const timezone = validateTimezone(url.searchParams.get('timezone'));
+    const requestedDate = url.searchParams.get('date');
+    const date = validateCalendarDate(
+      requestedDate ??
+        new Intl.DateTimeFormat('en-CA', {
+          timeZone: timezone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(new Date()),
+    );
+    return withCurrentUser((userId) => getDailyMeals(userId, date, timezone));
+  } catch (error) {
+    return validationError(error instanceof Error ? error.message : 'Invalid request');
+  }
 }
