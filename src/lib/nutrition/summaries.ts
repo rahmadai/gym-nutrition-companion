@@ -1,19 +1,9 @@
-import type { DailyNutritionSummary, FoodItem, NutritionTarget } from './types';
-
-/** Pure aggregation used by daily tracking; it never mutates or re-estimates food. */
-export function summarizeMeals(
-  date: string,
-  meals: readonly (readonly FoodItem[])[],
-  target: NutritionTarget | null = null,
-): DailyNutritionSummary {
-  const totals = meals.flat().reduce(
-    (sum, item) => ({
-      caloriesKcal: sum.caloriesKcal + item.caloriesKcal,
-      proteinG: sum.proteinG + item.proteinG,
-      carbsG: sum.carbsG + item.carbsG,
-      fatG: sum.fatG + item.fatG,
-    }),
-    { caloriesKcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
-  );
-  return { date, ...totals, mealCount: meals.length, target };
-}
+import type { DailyNutritionSummary, DailyReport, FoodItem, NutritionTarget, RollingNutritionSummary, TrackingState } from './types';
+export type ReportMeal = { id?: string; eatenAt: Date | string; foodItems: readonly FoodItem[] };
+const cache = new Map<string, Intl.DateTimeFormat>();
+function formatter(timezone: string) { let f=cache.get(timezone); if(!f){ f=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}); cache.set(timezone,f); } return f; }
+export function localDateFor(instant: Date|string, timezone: string) { const parts=formatter(timezone).formatToParts(new Date(instant)); const get=(t:string)=>parts.find(p=>p.type===t)?.value; return `${get('year')}-${get('month')}-${get('day')}`; }
+export function localDatesEnding(endDate:string,count=7) { const [y,m,d]=endDate.split('-').map(Number); const cursor=new Date(Date.UTC(y,m-1,d)); return Array.from({length:count},()=>{const x=cursor.toISOString().slice(0,10);cursor.setUTCDate(cursor.getUTCDate()-1);return x;}).reverse(); }
+export function summarizeMeals(date:string, meals:readonly (readonly FoodItem[])[], target:NutritionTarget|null=null):DailyNutritionSummary { const totals=meals.flat().reduce((s,i)=>({caloriesKcal:s.caloriesKcal+i.caloriesKcal,proteinG:s.proteinG+i.proteinG,carbsG:s.carbsG+i.carbsG,fatG:s.fatG+i.fatG}),{caloriesKcal:0,proteinG:0,carbsG:0,fatG:0}); return {date,...totals,mealCount:meals.length,target}; }
+export function aggregateMeals(meals:readonly ReportMeal[],date:string,timezone:string,target:NutritionTarget|null,state:TrackingState='OPEN'):DailyReport { const summary=summarizeMeals(date,meals.filter(m=>localDateFor(m.eatenAt,timezone)===date).map(m=>m.foodItems),target); const tdee=target?.tdeeKcal??null; return {...summary,trackingState:state,estimatedTdeeKcal:tdee,energyBalanceKcal:tdee===null?null:summary.caloriesKcal-tdee,targetGapKcal:target?.calorieTargetKcal==null?null:summary.caloriesKcal-target.calorieTargetKcal,timezone}; }
+export function rollingSummary(days:readonly DailyReport[],minimumCompleteDays=3):RollingNutritionSummary { const complete=days.filter(d=>d.trackingState==='COMPLETE'); const avg=(v:(number|null)[])=>v.length&&v.every(x=>x!==null)?v.reduce((a,x)=>a+(x as number),0)/v.length:null; return {startDate:days[0]?.date??'',endDate:days.at(-1)?.date??'',timezone:days[0]?.timezone??'',averageIntakeKcal:avg(complete.map(d=>d.caloriesKcal)),averageProteinG:avg(complete.map(d=>d.proteinG)),averageCarbsG:avg(complete.map(d=>d.carbsG)),averageFatG:avg(complete.map(d=>d.fatG)),averageEnergyBalanceKcal:avg(complete.map(d=>d.energyBalanceKcal)),completeDayCount:complete.length,minimumCompleteDays,reliable:complete.length>=minimumCompleteDays,days:[...days]}; }

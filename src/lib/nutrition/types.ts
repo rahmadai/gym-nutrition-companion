@@ -80,3 +80,7 @@ export const dailyNutritionSummarySchema = z
   })
   .strict();
 export type DailyNutritionSummary = z.infer<typeof dailyNutritionSummarySchema>;
+
+export type TrackingState = 'OPEN' | 'COMPLETE';
+export type DailyReport = DailyNutritionSummary & { trackingState: TrackingState; estimatedTdeeKcal: number | null; energyBalanceKcal: number | null; targetGapKcal: number | null; timezone: string };
+export type RollingNutritionSummary = { startDate: string; endDate: string; timezone: string; averageIntakeKcal: number | null; averageProteinG: number | null; averageCarbsG: number | null; averageFatG: number | null; averageEnergyBalanceKcal: number | null; completeDayCount: number; minimumCompleteDays: number; reliable: boolean; days: DailyReport[] };

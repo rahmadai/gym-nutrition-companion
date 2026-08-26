@@ -8,6 +8,7 @@ import {
   timestamp,
   uuid,
   varchar,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 const timestamps = {
@@ -243,6 +244,7 @@ export const dailyNutritionSummaries = pgTable('daily_nutrition_summaries', {
   carbsG: real('carbs_g').notNull().default(0),
   fatG: real('fat_g').notNull().default(0),
   mealCount: integer('meal_count').notNull().default(0),
+  trackingState: varchar('tracking_state', { length: 8 }).notNull().default('OPEN'),
   targetSnapshot: jsonb('target_snapshot'),
   ...timestamps,
-});
+}, (table) => [uniqueIndex('daily_nutrition_summaries_user_date_idx').on(table.userId, table.summaryDate)]);
