@@ -1,0 +1,8 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -51,4 +51,10 @@
+ Use these keys consistently so the user's review flows (and any parsing logic) can locate the right artifact.
++
++## Heartbeat exit gate
++
++Before exit, use `done` for complete work, `in_review` only for a real reviewer/approval/interaction, and `blocked` with a named owner/action. Keep `in_progress` only with an active/queued continuation or scheduled monitor on this issue; a narrated child/future action is not live. Otherwise, update status and post one concise summary before exit.
