@@ -67,6 +67,9 @@ export const nutritionTargets = pgTable('nutrition_targets', {
   fatTargetG: integer('fat_target_g'),
   calculationMethod: varchar('calculation_method', { length: 80 }),
   calculationVersion: varchar('calculation_version', { length: 32 }),
+  bmrSource: varchar('bmr_source', { length: 32 }),
+  safetyStatus: varchar('safety_status', { length: 24 }).notNull().default('ready'),
+  provenance: jsonb('provenance'),
   ...timestamps,
 });
 
@@ -187,5 +190,45 @@ export const workoutSetLogs = pgTable('workout_set_logs', {
   distanceMeters: real('distance_meters'),
   assistanceKg: real('assistance_kg'),
   completedAt: timestamp('completed_at', { withTimezone: true }).notNull(),
+  ...timestamps,
+});
+
+export const meals = pgTable('meals', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  eatenAt: timestamp('eaten_at', { withTimezone: true }).notNull(),
+  name: varchar('name', { length: 160 }).notNull(),
+  imageStorageKey: text('image_storage_key'),
+  provenance: jsonb('provenance'),
+  ...timestamps,
+});
+export const foodItems = pgTable('food_items', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  mealId: uuid('meal_id')
+    .notNull()
+    .references(() => meals.id, { onDelete: 'cascade' }),
+  name: varchar('name', { length: 160 }).notNull(),
+  servingDescription: text('serving_description').notNull().default(''),
+  caloriesKcal: integer('calories_kcal').notNull(),
+  proteinG: real('protein_g').notNull(),
+  carbsG: real('carbs_g').notNull(),
+  fatG: real('fat_g').notNull(),
+  provenance: jsonb('provenance'),
+  ...timestamps,
+});
+export const dailyNutritionSummaries = pgTable('daily_nutrition_summaries', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  summaryDate: varchar('summary_date', { length: 10 }).notNull(),
+  caloriesKcal: integer('calories_kcal').notNull().default(0),
+  proteinG: real('protein_g').notNull().default(0),
+  carbsG: real('carbs_g').notNull().default(0),
+  fatG: real('fat_g').notNull().default(0),
+  mealCount: integer('meal_count').notNull().default(0),
+  targetSnapshot: jsonb('target_snapshot'),
   ...timestamps,
 });

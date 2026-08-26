@@ -2,7 +2,8 @@ import { and, desc, eq } from 'drizzle-orm';
 
 import { bodyScans, db, fitnessGoals, nutritionTargets, onboardingStates, profiles } from '@/db';
 import type { BodyCompositionExtraction } from '@/lib/ai/schemas/body-composition';
-import { calculatePlanTargets } from '@/lib/plan';
+import { calculateNutritionTarget } from '@/lib/nutrition/engine';
+import { normalizeActivityLevel } from '@/lib/nutrition/types';
 import type { GoalType, ProfileInput } from '@/lib/validation';
 
 export const onboardingSteps = ['profile', 'body_scan', 'goal', 'training', 'ready'] as const;
@@ -114,7 +115,7 @@ export async function saveTrainingPreferences(
   input: {
     trainingDaysPerWeek: 2 | 3 | 4 | 5;
     sessionDurationMinutes: 30 | 45 | 60 | 75;
-    activityLevel: 'sedentary' | 'light' | 'moderate' | 'high';
+    activityLevel: 'sedentary' | 'light' | 'moderate' | 'very_active' | 'high';
     equipmentContext: string;
     limitationsText: string;
   },
@@ -143,7 +144,7 @@ export async function saveTrainingPreferences(
   const [profile] = await database
     .update(profiles)
     .set({
-      activityLevel: input.activityLevel,
+      activityLevel: normalizeActivityLevel(input.activityLevel),
       equipmentContext: input.equipmentContext,
       limitationsText: input.limitationsText,
       updatedAt: new Date(),
@@ -159,12 +160,29 @@ export async function saveTrainingPreferences(
     })
     .where(eq(fitnessGoals.id, activeGoal.id))
     .returning();
-  const targets = calculatePlanTargets({
+  const [scanForTarget] = await database
+    .select()
+    .from(bodyScans)
+    .where(and(eq(bodyScans.userId, userId), eq(bodyScans.status, 'confirmed')))
+    .orderBy(desc(bodyScans.updatedAt))
+    .limit(1);
+  const targets = calculateNutritionTarget({
     age: existingProfile.age,
     sex: existingProfile.sex as 'female' | 'male' | 'intersex' | 'prefer_not_to_say',
     heightCm: existingProfile.heightCm,
     weightKg: existingProfile.currentWeightKg,
-    activityLevel: input.activityLevel,
+    now: new Date(),
+    activityLevel: normalizeActivityLevel(input.activityLevel),
+    confirmedBodyScan: (() => {
+      const data = scanForTarget?.confirmedData as BodyCompositionExtraction | null;
+      return data?.contextual.bmrKcal
+        ? {
+            bmrKcal: data.contextual.bmrKcal,
+            confirmedAt: scanForTarget.updatedAt,
+            sourceId: scanForTarget.id,
+          }
+        : null;
+    })(),
     goalType: activeGoal.goalType as
       | 'lose_fat'
       | 'build_muscle'
@@ -174,12 +192,18 @@ export async function saveTrainingPreferences(
   await database.insert(nutritionTargets).values({
     userId,
     effectiveFrom: new Date(),
-    estimatedBmrKcal: targets.estimatedBmrKcal,
-    estimatedTdeeKcal: targets.estimatedTdeeKcal,
+    estimatedBmrKcal: targets.bmrKcal,
+    estimatedTdeeKcal: targets.tdeeKcal,
     calorieTargetKcal: targets.calorieTargetKcal,
     proteinTargetG: targets.proteinTargetG,
-    calculationMethod: targets.calculationMethod,
-    calculationVersion: targets.calculationVersion,
+    carbsTargetG: targets.carbsTargetG,
+    fatTargetG: targets.fatTargetG,
+    calculationMethod:
+      targets.bmrSource === 'confirmed_body_scan' ? 'confirmed-body-scan' : 'mifflin-st-jeor',
+    calculationVersion: targets.provenance.algorithmVersion,
+    bmrSource: targets.bmrSource,
+    safetyStatus: targets.status,
+    provenance: targets.provenance,
   });
   await updateOnboardingState(userId, { currentStep: 'ready', completedAt: new Date() });
   return { profile, goal, targets };

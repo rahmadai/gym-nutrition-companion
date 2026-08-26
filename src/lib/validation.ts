@@ -21,7 +21,10 @@ export type GoalType = z.infer<typeof goalTypeSchema>;
 export const trainingPreferencesSchema = z.object({
   trainingDaysPerWeek: z.union([z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   sessionDurationMinutes: z.union([z.literal(30), z.literal(45), z.literal(60), z.literal(75)]),
-  activityLevel: z.enum(['sedentary', 'light', 'moderate', 'high']).default('moderate'),
+  activityLevel: z
+    .enum(['sedentary', 'light', 'moderate', 'very_active', 'high'])
+    .transform((value) => (value === 'high' ? 'very_active' : value))
+    .default('moderate'),
   equipmentContext: z.string().trim().max(500).default('Standard gym'),
   limitationsText: z.string().trim().max(1000).default(''),
 });
