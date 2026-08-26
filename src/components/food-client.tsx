@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Camera, CirclePlus, Loader2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { trackEvent } from '@/lib/analytics';
 
 type Item = {
   name: string;
@@ -31,6 +32,7 @@ export function FoodClient() {
   const [lastFile, setLastFile] = useState<File | null>(null);
   const [error, setError] = useState('');
   async function upload(file: File) {
+    trackEvent('food_upload_started', { mimeType: file.type });
     setLastFile(file);
     setState('uploading');
     setError('');
@@ -39,11 +41,13 @@ export function FoodClient() {
     const uploaded = await fetch('/api/food/upload', { method: 'POST', body: form });
     if (!uploaded.ok) {
       setError((await uploaded.json()).error ?? 'Upload failed.');
+      trackEvent('food_upload_failed');
       setState('error');
       return;
     }
     const { analysis: record } = await uploaded.json();
     setAnalysisId(record.id);
+    trackEvent('food_analysis_started');
     setState('analyzing');
     const analyzed = await fetch('/api/food/analyze', {
       method: 'POST',
@@ -51,6 +55,7 @@ export function FoodClient() {
       body: JSON.stringify({ analysisId: record.id }),
     });
     if (!analyzed.ok) {
+      trackEvent('food_analysis_failed');
       setError((await analyzed.json()).error ?? 'We could not analyze this image.');
       setState('error');
       return;
@@ -70,6 +75,7 @@ export function FoodClient() {
       }),
     });
     if (response.ok) {
+      trackEvent(analysisId ? 'meal_confirmed' : 'meal_manual');
       setState('idle');
       setAnalysis(null);
       setAnalysisId(null);
@@ -92,6 +98,7 @@ export function FoodClient() {
     setAnalysis((current) => (current ? { ...current, ...patch } : current));
   }
   function updateItem(index: number, patch: Partial<Item>) {
+    trackEvent('food_item_edited', { fields: Object.keys(patch) });
     setAnalysis((current) =>
       current
         ? {
@@ -135,9 +142,10 @@ export function FoodClient() {
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() =>
-                    updateAnalysis({ items: analysis.items.filter((_, i) => i !== index) })
-                  }
+                  onClick={() => {
+                    trackEvent('food_item_removed');
+                    updateAnalysis({ items: analysis.items.filter((_, i) => i !== index) });
+                  }}
                 >
                   Remove
                 </Button>
@@ -176,7 +184,10 @@ export function FoodClient() {
         <Button
           type="button"
           variant="secondary"
-          onClick={() => updateAnalysis({ items: [...analysis.items, emptyItem()] })}
+          onClick={() => {
+            trackEvent('food_item_added');
+            updateAnalysis({ items: [...analysis.items, emptyItem()] });
+          }}
         >
           Add food
         </Button>

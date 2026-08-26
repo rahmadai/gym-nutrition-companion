@@ -4,8 +4,10 @@ import { analyzeFoodImage } from '@/lib/ai';
 import { withCurrentUser } from '@/lib/server/api';
 import { requireDatabase } from '@/lib/server/onboarding';
 import { readMealPhoto } from '@/lib/server/storage';
+import { newCorrelationId } from '@/lib/server/observability';
 export const runtime = 'nodejs';
 export async function POST(request: Request) {
+  const correlationId = request.headers.get('x-correlation-id') ?? newCorrelationId();
   let body: unknown;
   try {
     body = await request.json();
@@ -34,13 +36,20 @@ export async function POST(request: Request) {
       .update(mealAnalyses)
       .set({ status: 'analyzing', errorMessage: null, updatedAt: new Date() })
       .where(
-        and(eq(mealAnalyses.id, id), eq(mealAnalyses.userId, userId), eq(mealAnalyses.status, 'review')),
+        and(
+          eq(mealAnalyses.id, id),
+          eq(mealAnalyses.userId, userId),
+          eq(mealAnalyses.status, 'review'),
+        ),
       );
     try {
-      const result = await analyzeFoodImage({
-        data: await readMealPhoto(record.storageKey),
-        mimeType: record.mimeType as 'image/jpeg' | 'image/png' | 'image/webp',
-      });
+      const result = await analyzeFoodImage(
+        {
+          data: await readMealPhoto(record.storageKey),
+          mimeType: record.mimeType as 'image/jpeg' | 'image/png' | 'image/webp',
+        },
+        { correlationId },
+      );
       await db
         .update(mealAnalyses)
         .set({ status: 'review', rawAnalysis: result, updatedAt: new Date() })

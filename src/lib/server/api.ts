@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sanitizeLogValue } from './observability';
 
 import {
   DatabaseNotConfiguredError,
@@ -26,7 +27,7 @@ export async function withCurrentUser<T>(handler: (userId: string) => Promise<T>
     if (error instanceof Error && error.name === 'ConflictError') {
       return NextResponse.json({ error: error.message }, { status: 409 });
     }
-    console.error(error);
+    console.error(JSON.stringify(sanitizeLogValue({ event: 'request.failure', error })));
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
   }
 }

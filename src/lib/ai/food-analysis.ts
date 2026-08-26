@@ -1,4 +1,6 @@
 import { assertServerOnly } from './server-only';
+import { getOpenRouterConfig } from './config';
+import { logAiTelemetry, newCorrelationId } from '../server/observability';
 import { createOpenRouterClient, type AIImageInput, type OpenRouterClient } from './client';
 import {
   foodAnalysisSchema,
@@ -49,14 +51,71 @@ export function parseFoodAnalysisResponse(response: unknown): FoodAnalysis {
 }
 export async function analyzeFoodImage(
   input: AIImageInput,
-  options?: { provider?: Pick<OpenRouterClient, 'analyzeImage'>; signal?: AbortSignal },
+  options?: {
+    provider?: Pick<OpenRouterClient, 'analyzeImage'>;
+    signal?: AbortSignal;
+    correlationId?: string;
+  },
 ) {
   assertServerOnly();
-  const response = await (options?.provider ?? createOpenRouterClient()).analyzeImage({
-    image: input,
-    systemPrompt: FOOD_ANALYSIS_SYSTEM_PROMPT,
-    userPrompt: FOOD_ANALYSIS_USER_PROMPT,
-    signal: options?.signal,
-  });
-  return parseFoodAnalysisResponse(response);
+  const startedAt = performance.now();
+  const correlationId = options?.correlationId ?? newCorrelationId();
+  let model = 'configured';
+  try {
+    model = getOpenRouterConfig().imageModel;
+  } catch {
+    /* client reports config failures */
+  }
+  try {
+    const response = await (options?.provider ?? createOpenRouterClient()).analyzeImage({
+      image: input,
+      systemPrompt: FOOD_ANALYSIS_SYSTEM_PROMPT,
+      userPrompt: FOOD_ANALYSIS_USER_PROMPT,
+      signal: options?.signal,
+    });
+    try {
+      const result = parseFoodAnalysisResponse(response);
+      logAiTelemetry({
+        provider: 'openrouter',
+        model,
+        feature: 'food_analysis',
+        correlationId,
+        durationMs: Math.round(performance.now() - startedAt),
+        success: true,
+        schemaValidation: 'passed',
+      });
+      return result;
+    } catch (error) {
+      logAiTelemetry({
+        provider: 'openrouter',
+        model,
+        feature: 'food_analysis',
+        correlationId,
+        durationMs: Math.round(performance.now() - startedAt),
+        success: false,
+        schemaValidation: 'failed',
+        error: {
+          name: error instanceof Error ? error.name : 'Error',
+          message: 'schema validation failed',
+        },
+      });
+      throw error;
+    }
+  } catch (error) {
+    if (error instanceof FoodAnalysisResponseError) throw error;
+    logAiTelemetry({
+      provider: 'openrouter',
+      model,
+      feature: 'food_analysis',
+      correlationId,
+      durationMs: Math.round(performance.now() - startedAt),
+      success: false,
+      schemaValidation: 'not_applicable',
+      error: {
+        name: error instanceof Error ? error.name : 'Error',
+        message: 'provider request failed',
+      },
+    });
+    throw error;
+  }
 }
