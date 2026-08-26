@@ -54,6 +54,8 @@ export function HomeDashboard() {
         </p>
       </section>
 
+      <TodayWorkoutCard />
+
       {nutrition.loading && <HomeNutritionLoading />}
       {!nutrition.loading && nutrition.error && (
         <Card className="space-y-4 border-destructive/30 p-5" role="alert">
@@ -133,8 +135,6 @@ export function HomeDashboard() {
           </Card>
         </>
       )}
-
-      <TodayWorkoutCard />
 
       {!nutrition.loading && nutrition.error && (
         <Card className="space-y-4 p-5 sm:p-6">
