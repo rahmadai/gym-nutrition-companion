@@ -95,3 +95,97 @@ export const bodyScans = pgTable('body_scans', {
   errorMessage: text('error_message'),
   ...timestamps,
 });
+
+export const workoutPlans = pgTable('workout_plans', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  goalId: uuid('goal_id').references(() => fitnessGoals.id, { onDelete: 'set null' }),
+  version: varchar('version', { length: 32 }).notNull(),
+  templateKey: varchar('template_key', { length: 64 }).notNull(),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+  status: varchar('status', { length: 24 }).notNull().default('active'),
+  profileSnapshot: jsonb('profile_snapshot').notNull(),
+  ...timestamps,
+});
+
+export const workoutDays = pgTable('workout_days', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  planId: uuid('plan_id')
+    .notNull()
+    .references(() => workoutPlans.id, { onDelete: 'cascade' }),
+  dayKey: varchar('day_key', { length: 64 }).notNull(),
+  name: varchar('name', { length: 120 }).notNull(),
+  sequence: integer('sequence').notNull(),
+  ...timestamps,
+});
+
+export const workoutExercises = pgTable('workout_exercises', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  workoutDayId: uuid('workout_day_id')
+    .notNull()
+    .references(() => workoutDays.id, { onDelete: 'cascade' }),
+  exerciseId: varchar('exercise_id', { length: 160 }).notNull(),
+  sequence: integer('sequence').notNull(),
+  exerciseType: varchar('exercise_type', { length: 32 }).notNull(),
+  sets: integer('sets').notNull(),
+  repMin: integer('rep_min'),
+  repMax: integer('rep_max'),
+  durationMinSeconds: integer('duration_min_seconds'),
+  durationMaxSeconds: integer('duration_max_seconds'),
+  distanceMinMeters: integer('distance_min_meters'),
+  distanceMaxMeters: integer('distance_max_meters'),
+  restSeconds: integer('rest_seconds').notNull(),
+  effortGuidance: text('effort_guidance').notNull(),
+  ...timestamps,
+});
+
+export const workoutSessions = pgTable('workout_sessions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  workoutDayId: uuid('workout_day_id')
+    .notNull()
+    .references(() => workoutDays.id, { onDelete: 'restrict' }),
+  status: varchar('status', { length: 24 }).notNull().default('in_progress'),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  durationSeconds: integer('duration_seconds'),
+  ...timestamps,
+});
+
+export const workoutExerciseSessions = pgTable('workout_exercise_sessions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  sessionId: uuid('session_id')
+    .notNull()
+    .references(() => workoutSessions.id, { onDelete: 'cascade' }),
+  workoutExerciseId: uuid('workout_exercise_id')
+    .notNull()
+    .references(() => workoutExercises.id, { onDelete: 'restrict' }),
+  exerciseId: varchar('exercise_id', { length: 160 }).notNull(),
+  sequence: integer('sequence').notNull(),
+  ...timestamps,
+});
+
+export const workoutSetLogs = pgTable('workout_set_logs', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  sessionId: uuid('session_id')
+    .notNull()
+    .references(() => workoutSessions.id, { onDelete: 'cascade' }),
+  workoutExerciseSessionId: uuid('workout_exercise_session_id')
+    .notNull()
+    .references(() => workoutExerciseSessions.id, { onDelete: 'cascade' }),
+  exerciseId: varchar('exercise_id', { length: 160 }).notNull(),
+  setNumber: integer('set_number').notNull(),
+  exerciseType: varchar('exercise_type', { length: 32 }).notNull(),
+  loadKg: real('load_kg'),
+  reps: integer('reps'),
+  externalLoadKg: real('external_load_kg'),
+  durationSeconds: integer('duration_seconds'),
+  distanceMeters: real('distance_meters'),
+  assistanceKg: real('assistance_kg'),
+  completedAt: timestamp('completed_at', { withTimezone: true }).notNull(),
+  ...timestamps,
+});

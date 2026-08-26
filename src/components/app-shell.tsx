@@ -28,9 +28,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Bell size={21} strokeWidth={1.8} />
             </button>
             <Link
-              href="/onboarding"
+              href="/settings"
               className="flex h-12 w-12 items-center justify-center rounded-full hover:bg-muted"
-              aria-label="Open profile setup"
+              aria-label="Open settings"
             >
               <UserRound size={21} strokeWidth={1.8} />
             </Link>

@@ -20,6 +20,9 @@ export async function withCurrentUser<T>(handler: (userId: string) => Promise<T>
         { status: 503 },
       );
     }
+    if (error instanceof Error && error.name === 'WorkoutValidationError') {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     console.error(error);
     return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
   }

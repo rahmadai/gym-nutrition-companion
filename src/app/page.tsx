@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { ArrowRight, CirclePlus, Dumbbell, Sparkles } from 'lucide-react';
+import { ArrowRight, CirclePlus, Sparkles } from 'lucide-react';
 
 import { MetricProgress } from '@/components/metric-progress';
+import { TodayWorkoutCard } from '@/components/today-workout-card';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { dashboardMetrics, meals } from '@/lib/dashboard';
@@ -39,23 +40,7 @@ export default function HomePage() {
         </div>
       </Card>
 
-      <Card className="overflow-hidden border-primary/20 p-6">
-        <div className="flex items-start gap-3">
-          <Dumbbell className="mt-1 shrink-0 text-primary" size={20} />
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              Today’s workout
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-primary">Full Body A</h2>
-            <p className="mt-1 text-base text-muted-foreground">6 exercises · ~50 minutes</p>
-          </div>
-        </div>
-        <Button asChild size="lg" className="mt-6 w-full">
-          <Link href="/workout">
-            <Dumbbell size={19} /> Start Workout
-          </Link>
-        </Button>
-      </Card>
+      <TodayWorkoutCard />
 
       <Card className="p-6">
         <div className="mb-4 flex items-center justify-between">
