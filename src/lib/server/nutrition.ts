@@ -5,6 +5,13 @@ import type { NutritionTarget, TrackingState } from '@/lib/nutrition';
 import { requireDatabase } from './onboarding';
 
 export function validateTimezone(value: string | null | undefined) { const timezone=value||'UTC'; try { new Intl.DateTimeFormat('en-US',{timeZone:timezone}).format(); } catch { throw new Error('Invalid timezone'); } return timezone; }
+export function validateCalendarDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('A local calendar date is required.');
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) throw new Error('A valid local calendar date is required.');
+  return value;
+}
 async function reportData(userId:string, timezone:string, date:string) {
   const database=requireDatabase();
   const [targetRow]=await database.select().from(nutritionTargets).where(eq(nutritionTargets.userId,userId)).orderBy(desc(nutritionTargets.effectiveFrom)).limit(1);
