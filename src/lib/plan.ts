@@ -17,7 +17,7 @@ export type PlanTargets = {
   carbsTargetG: number;
   fatTargetG: number;
   calculationMethod: 'mifflin-st-jeor';
-  calculationVersion: '2';
+  calculationVersion: '3';
 };
 
 /** Compatibility adapter for M1/M2 callers; policy lives in the nutrition engine. */
@@ -44,6 +44,6 @@ export function calculatePlanTargets(input: PlanTargetInput): PlanTargets {
     carbsTargetG: target.carbsTargetG,
     fatTargetG: target.fatTargetG,
     calculationMethod: 'mifflin-st-jeor',
-    calculationVersion: '2',
+    calculationVersion: '3',
   };
 }

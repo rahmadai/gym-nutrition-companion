@@ -15,8 +15,8 @@ describe('calculatePlanTargets', () => {
 
     expect(targets.estimatedBmrKcal).toBe(1462);
     expect(targets.estimatedTdeeKcal).toBe(2266);
-    expect(targets.calorieTargetKcal).toBe(2116);
-    expect(targets.proteinTargetG).toBe(123);
+    expect(targets.calorieTargetKcal).toBe(2266);
+    expect(targets.proteinTargetG).toBe(109);
     expect(targets.calculationMethod).toBe('mifflin-st-jeor');
   });
 

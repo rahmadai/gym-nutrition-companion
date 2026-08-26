@@ -45,12 +45,71 @@ describe('nutrition engine', () => {
     expect(target.proteinTargetG).toBeNull();
   });
 
-  it('calculates auditable macros and applies conservative bounds', () => {
+  it('uses every centralized activity multiplier', () => {
+    for (const [activityLevel, multiplier] of Object.entries(
+      NUTRITION_CONSTANTS.activityMultipliers,
+    )) {
+      const target = calculateNutritionTarget({
+        ...profile,
+        activityLevel: activityLevel as typeof profile.activityLevel,
+        now: new Date('2026-08-26T00:00:00Z'),
+      });
+      expect(target.tdeeKcal).toBe(Math.round(1462 * multiplier));
+    }
+  });
+
+  it('applies lose-fat percentage and 250–500 kcal bounds', () => {
     const target = calculateNutritionTarget({ ...profile, goalType: 'lose_fat' });
-    expect(target.calorieTargetKcal).toBeGreaterThanOrEqual(1200);
-    expect(target.proteinTargetG).toBe(123);
+    expect(target.calorieTargetKcal).toBe(2266 - 340);
+    expect(target.proteinTargetG).toBe(109);
     expect(target.fatTargetG).toBe(55);
-    expect(target.carbsTargetG).toBe(245);
-    expect(target.provenance.algorithmVersion).toBe('2');
+    expect(target.carbsTargetG).toBe(249);
+    expect(target.provenance.algorithmVersion).toBe('3');
+    expect(target.provenance.policyVersion).toBe('2');
+
+    const lowTdee = calculateNutritionTarget({
+      ...profile,
+      confirmedBodyScan: { bmrKcal: 1000, confirmedAt: '2026-08-01T00:00:00Z' },
+      goalType: 'lose_fat',
+    });
+    expect(lowTdee.calorieTargetKcal).toBe(1550 - 250);
+
+    const highTdee = calculateNutritionTarget({
+      ...profile,
+      confirmedBodyScan: { bmrKcal: 4000, confirmedAt: '2026-08-01T00:00:00Z' },
+      goalType: 'lose_fat',
+    });
+    expect(highTdee.calorieTargetKcal).toBe(6200 - 500);
+  });
+
+  it('applies build-muscle percentage and 150–300 kcal bounds', () => {
+    const target = calculateNutritionTarget({ ...profile, goalType: 'build_muscle' });
+    expect(target.calorieTargetKcal).toBe(2266 + 181);
+    expect(target.proteinTargetG).toBe(109);
+
+    const highTdee = calculateNutritionTarget({
+      ...profile,
+      confirmedBodyScan: { bmrKcal: 4000, confirmedAt: '2026-08-01T00:00:00Z' },
+      goalType: 'build_muscle',
+    });
+    expect(highTdee.calorieTargetKcal).toBe(6200 + 300);
+  });
+
+  it.each(['recomposition', 'general_fitness'] as const)(
+    'keeps %s at maintenance',
+    (goalType) => {
+      const target = calculateNutritionTarget({ ...profile, goalType });
+      expect(target.calorieTargetKcal).toBe(2266);
+    },
+  );
+
+  it('never returns a negative carbohydrate remainder', () => {
+    const target = calculateNutritionTarget({
+      ...profile,
+      weightKg: 500,
+      confirmedBodyScan: { bmrKcal: 500, confirmedAt: '2026-08-01T00:00:00Z' },
+      goalType: 'lose_fat',
+    });
+    expect(target.carbsTargetG).toBe(0);
   });
 });

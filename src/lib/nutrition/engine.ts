@@ -1,7 +1,7 @@
 import type { ActivityLevel, NutritionProfile, NutritionTarget } from './types';
 
-export const NUTRITION_POLICY_VERSION = '1';
-export const NUTRITION_ALGORITHM_VERSION = '2';
+export const NUTRITION_POLICY_VERSION = '2';
+export const NUTRITION_ALGORITHM_VERSION = '3';
 export const NUTRITION_CONSTANTS = Object.freeze({
   activityMultipliers: {
     sedentary: 1.2,
@@ -9,14 +9,13 @@ export const NUTRITION_CONSTANTS = Object.freeze({
     moderate: 1.55,
     very_active: 1.725,
   } satisfies Record<ActivityLevel, number>,
-  goalAdjustmentsKcal: {
-    lose_fat: -300,
-    build_muscle: 200,
-    recomposition: -150,
-    general_fitness: 0,
+  goalAdjustments: {
+    lose_fat: { direction: -1, percentage: 0.15, minKcal: 250, maxKcal: 500 },
+    build_muscle: { direction: 1, percentage: 0.08, minKcal: 150, maxKcal: 300 },
+    recomposition: { direction: 0, percentage: 0, minKcal: 0, maxKcal: 0 },
+    general_fitness: { direction: 0, percentage: 0, minKcal: 0, maxKcal: 0 },
   },
-  minimumAdultCaloriesKcal: 1200,
-  proteinGPerKg: { lose_fat: 1.8, build_muscle: 1.8, recomposition: 1.8, general_fitness: 1.4 },
+  proteinGPerKg: { lose_fat: 1.6, build_muscle: 1.6, recomposition: 1.6, general_fitness: 1.4 },
   fatGPerKg: 0.8,
   recentScanMaxAgeDays: 90,
 });
@@ -55,6 +54,18 @@ function mifflinBmr(profile: NutritionProfile): number {
     10 * profile.weightKg + 6.25 * profile.heightCm - 5 * profile.age + sexAdjustment,
   );
 }
+function goalAdjustmentKcal(
+  goalType: NutritionProfile['goalType'],
+  tdeeKcal: number,
+): number {
+  const policy = NUTRITION_CONSTANTS.goalAdjustments[goalType];
+  if (policy.direction === 0) return 0;
+  const adjustment = Math.min(
+    policy.maxKcal,
+    Math.max(policy.minKcal, Math.round(tdeeKcal * policy.percentage)),
+  );
+  return policy.direction * adjustment;
+}
 export function calculateNutritionTarget(input: NutritionTargetInput): NutritionTarget {
   const now = input.now ?? new Date();
   const scanEvidence = input.confirmedBodyScan;
@@ -83,10 +94,7 @@ export function calculateNutritionTarget(input: NutritionTargetInput): Nutrition
       bmrSource: null,
       provenance,
     };
-  const calorieTargetKcal = Math.max(
-    NUTRITION_CONSTANTS.minimumAdultCaloriesKcal,
-    tdeeKcal + NUTRITION_CONSTANTS.goalAdjustmentsKcal[input.goalType],
-  );
+  const calorieTargetKcal = tdeeKcal + goalAdjustmentKcal(input.goalType, tdeeKcal);
   const proteinTargetG = Math.round(
     input.weightKg * NUTRITION_CONSTANTS.proteinGPerKg[input.goalType],
   );
