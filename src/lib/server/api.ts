@@ -1,0 +1,30 @@
+import { NextResponse } from 'next/server';
+
+import {
+  DatabaseNotConfiguredError,
+  getOrCreateCurrentUser,
+  setCurrentUserCookie,
+} from './current-user';
+
+export async function withCurrentUser<T>(handler: (userId: string) => Promise<T>) {
+  try {
+    const user = await getOrCreateCurrentUser();
+    const result = await handler(user.id);
+    const response = NextResponse.json(result);
+    if (user.created) setCurrentUserCookie(response, user.id);
+    return response;
+  } catch (error) {
+    if (error instanceof DatabaseNotConfiguredError) {
+      return NextResponse.json(
+        { error: 'Database is not configured. Start PostgreSQL and try again.' },
+        { status: 503 },
+      );
+    }
+    console.error(error);
+    return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
+  }
+}
+
+export function validationError(message: string, details?: unknown) {
+  return NextResponse.json({ error: message, details }, { status: 400 });
+}

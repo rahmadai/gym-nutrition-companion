@@ -1,4 +1,14 @@
-import { integer, pgTable, real, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  real,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
@@ -57,5 +67,31 @@ export const nutritionTargets = pgTable('nutrition_targets', {
   fatTargetG: integer('fat_target_g'),
   calculationMethod: varchar('calculation_method', { length: 80 }),
   calculationVersion: varchar('calculation_version', { length: 32 }),
+  ...timestamps,
+});
+
+export const onboardingStates = pgTable('onboarding_states', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  currentStep: varchar('current_step', { length: 24 }).notNull().default('profile'),
+  bodyScanSkipped: boolean('body_scan_skipped').notNull().default(false),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  ...timestamps,
+});
+
+export const bodyScans = pgTable('body_scans', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  storageKey: text('storage_key').notNull(),
+  originalFilename: varchar('original_filename', { length: 255 }),
+  mimeType: varchar('mime_type', { length: 64 }).notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  status: varchar('status', { length: 24 }).notNull().default('uploaded'),
+  extractionData: jsonb('extraction_data'),
+  confirmedData: jsonb('confirmed_data'),
+  errorMessage: text('error_message'),
   ...timestamps,
 });

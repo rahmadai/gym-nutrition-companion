@@ -3,6 +3,8 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 
 import * as schema from './schema';
 
+export * from './schema';
+
 const connectionString = process.env.DATABASE_URL;
 
 export const sql = connectionString ? postgres(connectionString, { max: 5, prepare: false }) : null;

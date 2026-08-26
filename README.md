@@ -2,7 +2,7 @@
 
 Mobile-first Gym Companion MVP foundation for ai-server. This is a modular Next.js monolith: the web app owns the UI and route handlers, while database access, validation, and domain modules remain isolated under `src/` for later expansion.
 
-The current milestone establishes the application shell only. Workout programming, body-scan AI, food analysis, authentication, and progress calculations are intentionally placeholders for later milestones.
+Milestone 1 implements persisted onboarding: profile setup, optional private body-scan upload, server-side OpenRouter extraction and review/edit confirmation, goals, training preferences, and a Plan Ready summary. Workout programming, food analysis, authentication, and progress calculations remain later milestones.
 
 ## Stack
 
@@ -150,7 +150,7 @@ DATABASE_URL=postgresql://gym_companion:change-me-in-production@localhost:5432/g
 - `/workout` — workout placeholder overview
 - `/food` — food placeholder analysis surface
 - `/progress` — weekly progress placeholder
-- `/onboarding` — profile setup placeholder
+- `/onboarding` — persisted profile, body-scan, goal, training preference, and Plan Ready flow
 - `/api/health` — JSON service/database health check
 
 The approved Stitch references are kept under `references/stitch/`. Their visual hierarchy informed the reusable tokens and components; they are not runtime assets.

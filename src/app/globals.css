@@ -18,6 +18,8 @@
     --muted-foreground: 180 6% 29%;
     --accent: 45 65% 52%;
     --accent-foreground: 45 100% 12%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
     --border: 180 10% 81%;
     --input: 180 8% 90%;
     --ring: 180 75% 18%;
@@ -44,6 +46,14 @@
   button,
   a {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+
+  .form-input {
+    @apply mt-2 min-h-12 w-full rounded-md bg-muted px-4 outline-none ring-primary focus:ring-2;
+  }
+
+  .unit {
+    @apply mt-2 flex min-h-12 items-center rounded-md bg-muted px-4 text-sm text-muted-foreground;
   }
 }
 
