@@ -15,7 +15,9 @@ export async function GET(request: Request) {
           day: '2-digit',
         }).format(new Date()),
     );
-    return withCurrentUser((userId) => getDailyMeals(userId, date, timezone));
+    return withCurrentUser(async (userId) => ({
+      meals: await getDailyMeals(userId, date, timezone),
+    }));
   } catch (error) {
     return validationError(error instanceof Error ? error.message : 'Invalid request');
   }

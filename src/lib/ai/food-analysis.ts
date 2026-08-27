@@ -55,6 +55,7 @@ export async function analyzeFoodImage(
     provider?: Pick<OpenRouterClient, 'analyzeImage'>;
     signal?: AbortSignal;
     correlationId?: string;
+    retryDelayMs?: number;
   },
 ) {
   assertServerOnly();
@@ -66,14 +67,16 @@ export async function analyzeFoodImage(
   } catch {
     /* client reports config failures */
   }
-  try {
-    const response = await (options?.provider ?? createOpenRouterClient()).analyzeImage({
-      image: input,
-      systemPrompt: FOOD_ANALYSIS_SYSTEM_PROMPT,
-      userPrompt: FOOD_ANALYSIS_USER_PROMPT,
-      signal: options?.signal,
-    });
+
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
+      const response = await (options?.provider ?? createOpenRouterClient()).analyzeImage({
+        image: input,
+        systemPrompt: FOOD_ANALYSIS_SYSTEM_PROMPT,
+        userPrompt: FOOD_ANALYSIS_USER_PROMPT,
+        signal: options?.signal,
+      });
       const result = parseFoodAnalysisResponse(response);
       logAiTelemetry({
         provider: 'openrouter',
@@ -86,36 +89,28 @@ export async function analyzeFoodImage(
       });
       return result;
     } catch (error) {
-      logAiTelemetry({
-        provider: 'openrouter',
-        model,
-        feature: 'food_analysis',
-        correlationId,
-        durationMs: Math.round(performance.now() - startedAt),
-        success: false,
-        schemaValidation: 'failed',
-        error: {
-          name: error instanceof Error ? error.name : 'Error',
-          message: 'schema validation failed',
-        },
-      });
-      throw error;
+      const finalAttempt = attempt === maxAttempts || options?.signal?.aborted;
+      if (finalAttempt) {
+        logAiTelemetry({
+          provider: 'openrouter',
+          model,
+          feature: 'food_analysis',
+          correlationId,
+          durationMs: Math.round(performance.now() - startedAt),
+          success: false,
+          schemaValidation: error instanceof FoodAnalysisResponseError ? 'failed' : 'not_applicable',
+          error: {
+            name: error instanceof Error ? error.name : 'Error',
+            message: error instanceof FoodAnalysisResponseError
+              ? 'schema validation failed'
+              : 'provider request failed',
+          },
+        });
+        throw error;
+      }
+      const delayMs = options?.retryDelayMs ?? 300;
+      if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
-  } catch (error) {
-    if (error instanceof FoodAnalysisResponseError) throw error;
-    logAiTelemetry({
-      provider: 'openrouter',
-      model,
-      feature: 'food_analysis',
-      correlationId,
-      durationMs: Math.round(performance.now() - startedAt),
-      success: false,
-      schemaValidation: 'not_applicable',
-      error: {
-        name: error instanceof Error ? error.name : 'Error',
-        message: 'provider request failed',
-      },
-    });
-    throw error;
   }
+  throw new Error('Food analysis failed unexpectedly.');
 }

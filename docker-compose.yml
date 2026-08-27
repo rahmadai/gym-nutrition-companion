@@ -29,13 +29,20 @@ services:
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      AUTH_URL: ${AUTH_URL:-https://gym.rahmadk.xyz}
+      AUTH_TRUST_HOST: ${AUTH_TRUST_HOST:-true}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      AUTH_SECRET: ${AUTH_SECRET:-}
       DATABASE_URL: postgresql://${POSTGRES_USER:-gym_companion}:${POSTGRES_PASSWORD:-change-me-in-production}@db:5432/${POSTGRES_DB:-gym_companion}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_IMAGE_MODEL: ${OPENROUTER_IMAGE_MODEL:-qwen/qwen3.7-flash}
       OPENROUTER_TEXT_MODEL: ${OPENROUTER_TEXT_MODEL:-deepseek/deepseek-v4-flash-0731}
       UPLOAD_DIR: /var/lib/gym-companion/uploads
     ports:
-      - '127.0.0.1:${APP_PORT:-3000}:3000'
+      # Publish the web app on the host so it is reachable over Tailscale.
+      # PostgreSQL above remains bound to loopback only.
+      - '${APP_BIND_ADDRESS:-0.0.0.0}:${APP_PORT:-3000}:3000'
     volumes:
       - body_scan_data:/var/lib/gym-companion/uploads
 

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Camera, CirclePlus, Edit3, Loader2, Upload } from 'lucide-react';
 
 import { trackEvent } from '@/lib/analytics';
+import { readFoodResponse } from '@/lib/food-upload';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -53,8 +54,7 @@ export function MealCapture({
       const form = new FormData();
       form.append('file', file);
       const uploaded = await fetch('/api/food/upload', { method: 'POST', body: form });
-      if (!uploaded.ok) throw new Error(((await uploaded.json()) as { error?: string }).error);
-      const { analysis: record } = (await uploaded.json()) as { analysis: { id: string } };
+      const { analysis: record } = await readFoodResponse<{ analysis: { id: string } }>(uploaded);
       setAnalysisId(record.id);
       trackEvent('food_analysis_started');
       analysisStarted = true;
@@ -64,8 +64,7 @@ export function MealCapture({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ analysisId: record.id }),
       });
-      if (!analyzed.ok) throw new Error(((await analyzed.json()) as { error?: string }).error);
-      const result = (await analyzed.json()) as { analysis: Analysis };
+      const result = await readFoodResponse<{ analysis: Analysis }>(analyzed);
       setAnalysis(result.analysis);
       setState('review');
     } catch (reason) {

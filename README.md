@@ -67,9 +67,35 @@ Open <http://localhost:3000>. The health endpoint is available at <http://localh
 
 If PostgreSQL is already running locally, set `DATABASE_URL` in `.env` to that instance instead of starting the Compose database. Next.js loads this file for local development, and keeping it at the repository root also lets Drizzle CLI commands use the same connection settings.
 
+## Google sign-in
+
+Authentication uses Auth.js with Google OAuth and PostgreSQL-backed sessions. Add these values to
+`.env` (never commit them):
+
+```dotenv
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+AUTH_SECRET=generate-a-long-random-value
+```
+
+In Google Cloud Console, create a Web OAuth client and add this exact authorized redirect URI:
+
+`https://gym.rahmadk.xyz/api/auth/callback/google`
+
+For local development, also add:
+
+`http://localhost:3000/api/auth/callback/google`
+
+The app keeps anonymous data under its existing browser cookie. After Google sign-in, Settings
+shows a one-time **Keep my anonymous data** action when that browser has anonymous data. Claiming
+is transactional and refuses to move data when profile, onboarding, or daily-summary conflicts
+exist; no anonymous rows are deleted on a refused claim. A successful claim moves the data to the
+signed-in user and removes the old anonymous owner. Signing out returns the browser to anonymous
+mode without changing the signed-in account.
+
 ## Check the server from a Mac over Tailscale
 
-The Compose services bind to loopback on the Linux server, so PostgreSQL is not exposed to the tailnet and the app is not directly published on the server's Tailscale interface. Use an SSH tunnel for private validation:
+PostgreSQL remains bound to loopback, while the app is published on the host for private Tailscale access. By default the app listens on all host interfaces; set `APP_BIND_ADDRESS` to a specific host address if needed. Use an SSH tunnel instead when direct Tailscale access is unavailable:
 
 1. Confirm the server is reachable from the Mac. With Tailscale MagicDNS enabled, use its machine name; otherwise use the server's Tailscale IP:
 
@@ -84,7 +110,7 @@ The Compose services bind to loopback on the Linux server, so PostgreSQL is not 
    docker compose up -d --build
    ```
 
-3. From the Mac, forward local port 3000 to the server's loopback port:
+3. From the Mac, open the app directly at `http://<server-tailscale-ip>:3000/`. If direct access is unavailable, forward local port 3000 to the server's loopback port:
 
    ```bash
    ssh -N -L 3000:127.0.0.1:3000 <server-user>@ai-server
@@ -144,15 +170,6 @@ docker compose up -d --build
 
 The app listens on port 3000 by default (`APP_PORT` changes the host port). Keep PostgreSQL private; put the app behind the existing Linux server reverse proxy and terminate HTTPS there. Persistent database data is stored in the `postgres_data` Docker volume.
 
-The container applies the checked-in Drizzle migrations before starting the standalone Next.js server. If a migration fails, the app does not start, making the deployment failure visible to the reverse proxy/health monitor.
-
-To run the runtime migrator explicitly against the Compose database, use the app container's environment:
-
-```bash
-docker compose exec app node scripts/migrate.mjs
-```
-
-If the app container is not running, run the migrator as a one-off container instead:
 
 ```bash
 docker compose run --rm app node scripts/migrate.mjs
@@ -177,6 +194,9 @@ DATABASE_URL=postgresql://gym_companion:change-me-in-production@localhost:5432/g
 - `/food` — daily nutrition totals, meal history, and photo/manual meal logging
 - `/progress` — weekly progress placeholder
 - `/onboarding` — persisted profile, body-scan, goal, training preference, and Plan Ready flow
+- `/settings` — Google sign-in, sign-out, and one-time anonymous-data claim
+- `/api/auth/[...nextauth]` — Auth.js Google OAuth and session handlers
+- `/api/auth/claim-anonymous` — authenticated one-time anonymous-data claim
 - `/api/health` — JSON service/database health check
 
 The approved Stitch references are kept under `references/stitch/`. Their visual hierarchy informed the reusable tokens and components; they are not runtime assets.
