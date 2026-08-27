@@ -3,7 +3,7 @@ import { calculateNutritionTarget } from './nutrition/engine';
 
 export type PlanTargetInput = {
   age: number;
-  sex: 'female' | 'male' | 'intersex' | 'prefer_not_to_say';
+  sex: 'female' | 'male';
   heightCm: number;
   weightKg: number;
   activityLevel: 'sedentary' | 'light' | 'moderate' | 'very_active' | 'high';

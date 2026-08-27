@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { RollingNutritionSummary } from './nutrition/types';
-import { progressMetrics } from './progress';
+import { progressChartDays, progressMetrics } from './progress';
 
 const weekly = {
   startDate: '2026-08-24',
@@ -40,5 +40,18 @@ describe('progress metrics', () => {
       reliable: true,
       completeDayCount: 4,
     });
+  });
+
+  it('includes only days with real energy balance data in the chart', () => {
+    expect(
+      progressChartDays({
+        ...weekly,
+        days: [
+          { date: '2026-08-24', energyBalanceKcal: null },
+          { date: '2026-08-25', energyBalanceKcal: -220 },
+          { date: '2026-08-26', energyBalanceKcal: 0 },
+        ] as RollingNutritionSummary['days'],
+      }),
+    ).toHaveLength(2);
   });
 });

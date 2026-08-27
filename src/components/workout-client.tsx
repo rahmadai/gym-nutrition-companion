@@ -2,15 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Clock3,
-  Dumbbell,
-  Info,
-  RotateCcw,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock3, Dumbbell, Info, RotateCcw } from 'lucide-react';
 
 import { ExerciseIllustration } from '@/components/exercise-illustration';
 import { Button } from '@/components/ui/button';
@@ -430,12 +422,8 @@ export function WorkoutClient() {
     return (
       <div className="space-y-6 py-4 sm:py-8">
         <section>
-          <p className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            Your next session
-          </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-primary">
-            {selectedDay.name}
-          </h1>
+          <p className="eyebrow">Ready, set, steady</p>
+          <h1 className="screen-title mt-1">{selectedDay.name}</h1>
           <div className="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <Dumbbell size={16} /> {selectedDay.exercises.length} exercises
@@ -445,45 +433,52 @@ export function WorkoutClient() {
             </span>
           </div>
         </section>
-        <Card className="p-6">
-          <h2 className="text-xl font-semibold text-primary">Your workout</h2>
-          <div className="mt-4 divide-y divide-border/70">
-            {selectedDay.exercises.map((exercise, index) => (
-              <div
-                key={exercise.exercise.exerciseId}
-                className="flex items-center justify-between gap-4 py-4"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <ExerciseIllustration
-                    key={exercise.exercise.exerciseId}
-                    exerciseId={exercise.exercise.exerciseId}
-                    exerciseName={exercise.exercise.name}
-                    frames={exercise.exercise.frames}
-                    compact
-                    showControls={false}
-                  />
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
-                    {index + 1}
-                  </span>
-                  <span className="truncate font-medium">{exercise.exercise.name}</span>
-                </div>
-                <span className="shrink-0 text-sm text-muted-foreground">
-                  {formatTarget(exercise)}
-                </span>
-              </div>
-            ))}
+        <Card className="overflow-hidden border-primary/15 p-0">
+          <div className="flex items-center justify-between bg-primary px-6 py-4 text-primary-foreground">
+            <h2 className="text-lg font-bold">Today’s lineup</h2>
+            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
+              Let’s move
+            </span>
           </div>
-          <Button
-            size="lg"
-            className="mt-5 w-full"
-            onClick={() => void startWorkout()}
-            disabled={busy}
-          >
-            <Dumbbell size={19} /> Start Workout
-          </Button>
+          <div className="p-6">
+            <div className="mt-4 divide-y divide-border/70">
+              {selectedDay.exercises.map((exercise, index) => (
+                <div
+                  key={exercise.exercise.exerciseId}
+                  className="flex items-center justify-between gap-4 py-4"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ExerciseIllustration
+                      key={exercise.exercise.exerciseId}
+                      exerciseId={exercise.exercise.exerciseId}
+                      exerciseName={exercise.exercise.name}
+                      frames={exercise.exercise.frames}
+                      compact
+                      showControls={false}
+                    />
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">
+                      {index + 1}
+                    </span>
+                    <span className="truncate font-medium">{exercise.exercise.name}</span>
+                  </div>
+                  <span className="shrink-0 text-sm text-muted-foreground">
+                    {formatTarget(exercise)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <Button
+              size="lg"
+              className="mt-5 w-full"
+              onClick={() => void startWorkout()}
+              disabled={busy}
+            >
+              <Dumbbell size={19} /> Start Workout
+            </Button>
+          </div>
         </Card>
         {error && <p className="text-sm text-destructive">{error}</p>}
-        <Card className="flex gap-3 p-4 text-sm leading-6 text-muted-foreground">
+        <Card className="flex gap-3 border-dashed bg-secondary/35 p-4 text-sm leading-6 text-muted-foreground">
           <Info className="mt-1 shrink-0 text-primary" size={18} />
           <p>Each completed set is saved as you go. You can close this page and resume later.</p>
         </Card>

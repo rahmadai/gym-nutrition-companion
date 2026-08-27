@@ -24,7 +24,7 @@ const grams = z.number().finite().nonnegative().max(2000);
 export const nutritionProfileSchema = z
   .object({
     age: z.number().int().min(13).max(120),
-    sex: z.enum(['female', 'male', 'intersex', 'prefer_not_to_say']),
+    sex: z.enum(['female', 'male']),
     heightCm: z.number().finite().min(80).max(300),
     weightKg: z.number().finite().min(25).max(500),
     activityLevel: legacyActivityLevelSchema.transform(normalizeActivityLevel),

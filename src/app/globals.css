@@ -6,27 +6,27 @@
 
 @layer base {
   :root {
-    --background: 30 20% 98%;
-    --foreground: 180 4% 11%;
-    --card: 0 0% 100%;
+    --background: 38 38% 96%;
+    --foreground: 174 20% 13%;
+    --card: 42 45% 98%;
     --card-foreground: 180 4% 11%;
     --primary: 180 75% 18%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 160 19% 92%;
+    --secondary: 151 24% 89%;
     --secondary-foreground: 180 75% 18%;
-    --muted: 180 8% 94%;
-    --muted-foreground: 180 6% 29%;
-    --accent: 45 65% 52%;
+    --muted: 36 22% 91%;
+    --muted-foreground: 170 8% 35%;
+    --accent: 43 68% 58%;
     --accent-foreground: 45 100% 12%;
     --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 180 10% 81%;
-    --input: 180 8% 90%;
+    --border: 158 15% 79%;
+    --input: 38 20% 90%;
     --ring: 180 75% 18%;
     --radius-sm: 0.25rem;
-    --radius: 0.5rem;
-    --radius-md: 0.75rem;
-    --radius-lg: 1rem;
+    --radius: 0.75rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.25rem;
     --radius-xl: 1.5rem;
     --font-manrope: 'Manrope';
   }
@@ -41,6 +41,12 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    background-image: radial-gradient(
+      circle at 12% 2%,
+      hsl(var(--accent) / 0.1) 0 2px,
+      transparent 3px
+    );
+    background-size: 32px 32px;
   }
 
   button,
@@ -49,16 +55,28 @@
   }
 
   .form-input {
-    @apply mt-2 min-h-12 w-full rounded-md bg-muted px-4 outline-none ring-primary focus:ring-2;
+    @apply mt-2 min-h-12 w-full rounded-xl border border-transparent bg-muted/80 px-4 outline-none ring-primary transition focus:border-primary/30 focus:bg-card focus:ring-2;
   }
 
   .unit {
-    @apply mt-2 flex min-h-12 items-center rounded-md bg-muted px-4 text-sm text-muted-foreground;
+    @apply mt-2 flex min-h-12 items-center rounded-xl bg-secondary px-4 text-sm font-semibold text-primary;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .eyebrow {
+    @apply text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  .screen-title {
+    @apply text-balance text-[2rem] font-bold leading-[1.12] tracking-[-0.035em] text-primary sm:text-4xl;
+  }
+
+  .soft-panel {
+    @apply rounded-xl bg-secondary/70;
   }
 }

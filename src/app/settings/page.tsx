@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react';
+import { Settings, ShieldCheck } from 'lucide-react';
 
 import { auth } from '@/auth';
 import {
@@ -22,16 +22,19 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6 py-4 sm:py-8">
       <div className="flex items-center gap-3">
-        <Settings className="text-primary" size={24} />
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-primary">
+          <Settings size={22} />
+        </span>
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            Account
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-primary">Settings</h1>
+          <p className="eyebrow">Your space</p>
+          <h1 className="screen-title">Settings</h1>
         </div>
       </div>
 
-      <Card>
+      <Card className="overflow-hidden">
+        <div className="flex items-center gap-2 bg-secondary/70 px-6 py-3 text-xs font-semibold text-primary">
+          <ShieldCheck size={16} /> Your data stays connected to you
+        </div>
         <CardHeader>
           <CardTitle>{session ? 'Your account' : 'Save your progress'}</CardTitle>
         </CardHeader>

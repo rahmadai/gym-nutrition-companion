@@ -54,10 +54,8 @@ export function DailyNutrition() {
   return (
     <div className="space-y-6 py-4 sm:py-8">
       <section>
-        <p className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-          Today
-        </p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-primary">Daily Nutrition</h1>
+        <p className="eyebrow">Food, without the fuss</p>
+        <h1 className="screen-title mt-1">Today’s food</h1>
         <p className="mt-2 text-base leading-7 text-muted-foreground">
           {date && timezone ? formatDailyHeading(date, timezone) : 'Your food and energy overview'}
         </p>
@@ -79,11 +77,11 @@ export function DailyNutrition() {
 
       {!loading && !error && data && (
         <>
-          <Card className="space-y-5 border-primary/20 p-5 sm:p-6">
+          <Card className="space-y-5 border-0 bg-secondary/75 p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  Daily totals
+                  A steady overview
                 </p>
                 <h2 className="mt-1 text-xl font-semibold text-primary">
                   {data.report.trackingState === 'COMPLETE' ? 'Day complete' : 'Open log'}

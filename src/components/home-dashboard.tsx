@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Leaf, Sparkles, Utensils } from 'lucide-react';
 
 import { MealCapture } from '@/components/meal-capture';
 import { useDailyNutrition } from '@/components/nutrition-data';
@@ -19,9 +19,10 @@ import {
   getTargetStatusMessage,
   mealTotals,
 } from '@/lib/nutrition/presentation';
+import { greetingForHour, greetingName } from '@/lib/greeting';
 import { formatMealTime, mealTypeForTime } from '@/lib/nutrition/presentation';
 
-export function HomeDashboard() {
+export function HomeDashboard({ userName }: { userName?: string | null }) {
   const nutrition = useDailyNutrition();
   const [weekly, setWeekly] = useState<RollingNutritionSummary | null>(null);
 
@@ -41,17 +42,13 @@ export function HomeDashboard() {
   }, [nutrition.date, nutrition.timezone]);
 
   return (
-    <div className="space-y-6 py-4 sm:py-8">
+    <div className="space-y-7 py-4 sm:py-8">
       <section className="space-y-1">
-        <p className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-          Today
-        </p>
-        <h1 className="text-balance text-3xl font-bold leading-tight tracking-tight text-primary sm:text-4xl">
-          Good morning
+        <p className="eyebrow">Today, at your pace</p>
+        <h1 className="screen-title mt-1">
+          {greetingForHour(new Date().getHours())}, {greetingName(userName)}.
         </h1>
-        <p className="text-base leading-7 text-muted-foreground">
-          Here’s your next step for today.
-        </p>
+        <p className="text-base leading-7 text-muted-foreground">One useful next step is plenty.</p>
       </section>
 
       <TodayWorkoutCard />
@@ -71,9 +68,12 @@ export function HomeDashboard() {
 
       {!nutrition.loading && !nutrition.error && nutrition.data && (
         <>
-          <Card className="space-y-5 p-5 sm:p-6">
+          <Card className="space-y-5 border-0 bg-secondary/75 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold uppercase tracking-wide text-primary">Today</h2>
+              <div className="flex items-center gap-2">
+                <Leaf size={18} className="text-primary" />
+                <h2 className="text-lg font-bold text-primary">Today’s fuel</h2>
+              </div>
               <Link href="/food" className="text-sm font-semibold text-primary">
                 Details
               </Link>
@@ -98,7 +98,10 @@ export function HomeDashboard() {
 
           <Card className="space-y-4 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold uppercase tracking-wide text-primary">Food</h2>
+              <div className="flex items-center gap-2">
+                <Utensils size={18} className="text-primary" />
+                <h2 className="text-lg font-bold text-primary">Meals so far</h2>
+              </div>
               <span className="text-sm text-muted-foreground">
                 {formatNumber(nutrition.data.report.caloriesKcal)} kcal
               </span>
@@ -127,8 +130,9 @@ export function HomeDashboard() {
                 })}
               </div>
             ) : (
-              <p className="rounded-md bg-muted p-4 text-sm leading-6 text-muted-foreground">
-                No meals logged today yet.
+              <p className="rounded-xl border border-dashed border-primary/20 bg-secondary/30 p-4 text-sm leading-6 text-muted-foreground">
+                Nothing logged yet. Start with the next thing you eat—no need to reconstruct the
+                whole day.
               </p>
             )}
             <MealCapture compact onSaved={nutrition.refresh} />
@@ -150,9 +154,12 @@ export function HomeDashboard() {
 
       <HomeWeeklyCard weekly={weekly} />
 
-      <div className="flex items-start gap-3 rounded-lg border border-primary/20 bg-white/70 p-4 text-sm leading-6 text-muted-foreground backdrop-blur">
+      <div className="flex items-start gap-3 rounded-xl border border-accent/40 bg-accent/15 p-4 text-sm leading-6 text-muted-foreground">
         <Sparkles className="mt-1 shrink-0 text-primary" size={18} aria-hidden="true" />
-        <p>Keep today simple: complete your planned workout and log meals as you go.</p>
+        <p>
+          <strong className="text-foreground">A gentle nudge:</strong> train if it’s a training day,
+          and log food as it happens. That’s enough.
+        </p>
       </div>
     </div>
   );
@@ -160,9 +167,9 @@ export function HomeDashboard() {
 
 function HomeWeeklyCard({ weekly }: { weekly: RollingNutritionSummary | null }) {
   return (
-    <Card className="p-5 sm:p-6">
+    <Card className="border-dashed bg-card/65 p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold uppercase tracking-wide text-primary">This week</h2>
+        <h2 className="text-lg font-bold text-primary">The week in view</h2>
         <Link
           href="/progress"
           className="inline-flex items-center gap-1 text-sm font-semibold text-primary"

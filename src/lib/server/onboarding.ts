@@ -168,7 +168,7 @@ export async function saveTrainingPreferences(
     .limit(1);
   const targets = calculateNutritionTarget({
     age: existingProfile.age,
-    sex: existingProfile.sex as 'female' | 'male' | 'intersex' | 'prefer_not_to_say',
+    sex: existingProfile.sex as 'female' | 'male',
     heightCm: existingProfile.heightCm,
     weightKg: existingProfile.currentWeightKg,
     now: new Date(),

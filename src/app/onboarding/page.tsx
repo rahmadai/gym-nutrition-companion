@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { trackEvent } from '@/lib/analytics';
 
 type Step = 'profile' | 'body_scan' | 'goal' | 'training' | 'ready';
-type Sex = 'female' | 'male' | 'intersex' | 'prefer_not_to_say';
+type Sex = 'female' | 'male';
 type Experience = 'new_to_gym' | 'beginner' | 'intermediate';
 type Goal = 'lose_fat' | 'build_muscle' | 'recomposition' | 'general_fitness';
 type ProfileDraft = {
@@ -398,15 +398,15 @@ export default function OnboardingPage() {
     );
   return (
     <div className="space-y-6 py-4 sm:py-8">
-      <section className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+      <section className="rounded-xl bg-secondary/60 p-4">
+        <p className="eyebrow">
           Step {stepIndex(step) + 1} of {steps.length}
         </p>
-        <div className="flex gap-2" aria-label="Onboarding progress">
+        <div className="mt-3 flex gap-2" aria-label="Onboarding progress">
           {steps.map((item, index) => (
             <span
               key={item}
-              className={`h-1.5 flex-1 rounded-full ${index <= stepIndex(step) ? 'bg-primary' : 'bg-secondary'}`}
+              className={`h-2 flex-1 rounded-full ${index <= stepIndex(step) ? 'bg-accent' : 'bg-card'}`}
             />
           ))}
         </div>
@@ -422,14 +422,12 @@ export default function OnboardingPage() {
       {step === 'profile' && (
         <>
           <section>
-            <h1 className="text-3xl font-bold tracking-tight text-primary">
-              Let’s make this fit you
-            </h1>
+            <h1 className="screen-title">Let’s make this fit you</h1>
             <p className="mt-2 text-base leading-7 text-muted-foreground">
               A few basics help us keep your plan realistic and easy to follow.
             </p>
           </section>
-          <Card className="space-y-5 p-6">
+          <Card className="space-y-5 border-primary/10 p-6">
             <Field label="Age" htmlFor="age">
               <input
                 id="age"
@@ -520,9 +518,7 @@ export default function OnboardingPage() {
       {step === 'body_scan' && (
         <>
           <section>
-            <h1 className="text-3xl font-bold tracking-tight text-primary">
-              Add your body composition report
-            </h1>
+            <h1 className="screen-title">Add your body composition report</h1>
             <p className="mt-2 text-base leading-7 text-muted-foreground">
               We’ll extract your measurements automatically. You’ll confirm everything before it’s
               saved.
@@ -616,14 +612,12 @@ export default function OnboardingPage() {
       {step === 'goal' && (
         <>
           <section>
-            <h1 className="text-3xl font-bold tracking-tight text-primary">
-              What do you want to achieve?
-            </h1>
+            <h1 className="screen-title">What do you want to achieve?</h1>
             <p className="mt-2 text-base leading-7 text-muted-foreground">
               Choose the direction that feels right for you now. You can change it later.
             </p>
           </section>
-          <div className="space-y-3">
+          <div className="space-y-3 rounded-xl bg-accent/10 p-3">
             {goals.map(([value, title, subtitle]) => (
               <ChoiceCard
                 key={value}
@@ -649,14 +643,12 @@ export default function OnboardingPage() {
       {step === 'training' && (
         <>
           <section>
-            <h1 className="text-3xl font-bold tracking-tight text-primary">
-              Build a week you can keep
-            </h1>
+            <h1 className="screen-title">Build a week you can keep</h1>
             <p className="mt-2 text-base leading-7 text-muted-foreground">
               Choose what you can consistently maintain, not your perfect week.
             </p>
           </section>
-          <Card className="space-y-6 p-6">
+          <Card className="space-y-6 border-0 bg-secondary/65 p-6">
             <OptionGroup
               label="Days per week"
               options={[2, 3, 4, 5]}
@@ -713,12 +705,10 @@ export default function OnboardingPage() {
       {step === 'ready' && (
         <>
           <section className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary text-primary">
+            <div className="mx-auto flex h-16 w-16 rotate-3 items-center justify-center rounded-[22px] bg-accent text-accent-foreground shadow-card">
               <Check size={28} />
             </div>
-            <h1 className="mt-5 text-3xl font-bold tracking-tight text-primary">
-              Your plan is ready
-            </h1>
+            <h1 className="screen-title mt-5">Your plan is ready</h1>
             <p className="mt-2 text-base leading-7 text-muted-foreground">
               A simple starting point built around your goal and your real schedule.
             </p>

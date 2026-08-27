@@ -4,6 +4,14 @@ type WorkoutHistoryRow = {
   session: { startedAt: string; status: string };
 };
 
+export function progressChartDays(weekly: RollingNutritionSummary) {
+  return weekly.days
+    .filter(
+      (day): day is (typeof weekly.days)[number] & { energyBalanceKcal: number } =>
+        day.energyBalanceKcal !== null,
+    )
+    .slice(-7);
+}
 export function progressMetrics(
   weekly: RollingNutritionSummary,
   workouts: WorkoutHistoryRow[],

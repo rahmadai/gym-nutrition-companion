@@ -39,23 +39,32 @@ export function TodayWorkoutCard() {
       </Card>
     );
   return (
-    <Card className="overflow-hidden border-primary/20 p-6">
+    <Card className="relative overflow-hidden border-primary/10 bg-primary p-6 text-primary-foreground shadow-ambient">
+      <span className="absolute -right-6 -top-8 h-24 w-24 rotate-12 rounded-[28px] bg-accent/90" />
       <div className="flex items-start gap-3">
-        <Dumbbell className="mt-1 shrink-0 text-primary" size={20} />
+        <span className="bg-white/12 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+          <Dumbbell size={20} />
+        </span>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground/65">
             Today’s workout
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-primary">{day.name}</h2>
-          <p className="mt-1 text-base text-muted-foreground">
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-primary-foreground">
+            {day.name}
+          </h2>
+          <p className="mt-1 text-sm text-primary-foreground/70">
             {day.exercises.length} exercises · about {duration ?? 45} minutes
           </p>
         </div>
       </div>
-      <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-        <Clock3 size={16} /> Plan saved to your account
+      <div className="mt-5 flex items-center gap-2 text-sm text-primary-foreground/70">
+        <Clock3 size={16} /> Ready when you are
       </div>
-      <Button asChild size="lg" className="mt-6 w-full">
+      <Button
+        asChild
+        size="lg"
+        className="mt-5 w-full bg-accent text-accent-foreground hover:bg-accent/90"
+      >
         <Link href="/workout">
           <Dumbbell size={19} /> Start Workout <ArrowRight size={18} />
         </Link>
